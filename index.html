@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dreamy rose-gold and blush pink Valentine's Day countdown with floating hearts and soft bokeh." />
+  <title>Valentine's Day Countdown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Nunito:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Soft Bokeh Ambient Orbs -->
+  <div class="bokeh-layer" aria-hidden="true">
+    <span class="orb o1"></span>
+    <span class="orb o2"></span>
+    <span class="orb o3"></span>
+    <span class="orb o4"></span>
+  </div>
+
+  <!-- Minimal Controls -->
+  <div class="controls" role="toolbar" aria-label="Countdown controls">
+    <button id="sound-btn" class="ctrl-btn" type="button" aria-pressed="false" aria-label="Toggle romantic harp chimes" title="Sound: Off">
+      <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z" />
+        <line x1="23" y1="9" x2="17" y2="15" />
+        <line x1="17" y1="9" x2="23" y2="15" />
+      </svg>
+      <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </svg>
+    </button>
+    <button id="share-btn" class="ctrl-btn" type="button" aria-label="Copy link" title="Copy Link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+      </svg>
+    </button>
+    <button id="fullscreen-btn" class="ctrl-btn" type="button" aria-label="Toggle fullscreen" title="Fullscreen">
+      <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 3 21 3 21 9" />
+        <polyline points="9 21 3 21 3 15" />
+        <line x1="21" y1="3" x2="14" y2="10" />
+        <line x1="3" y1="21" x2="10" y2="14" />
+      </svg>
+      <svg class="icon-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="4 14 10 14 10 20" />
+        <polyline points="20 10 14 10 14 4" />
+        <line x1="14" y1="10" x2="21" y2="3" />
+        <line x1="3" y1="21" x2="10" y2="14" />
+      </svg>
+    </button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="final-pulse" class="final-pulse" aria-hidden="true"></div>
+
+  <main class="stage" id="stage">
+    <!-- Pulsing Rose-Gold Heart Centerpiece -->
+    <div class="heart-emblem" aria-hidden="true">
+      <svg viewBox="0 0 100 92">
+        <defs>
+          <linearGradient id="roseHeart" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffd5de" />
+            <stop offset="45%" stop-color="#e84a6f" />
+            <stop offset="100%" stop-color="#9e193d" />
+          </linearGradient>
+        </defs>
+        <path d="M50 86 C50 86 8 58 8 28 C8 12 20 4 33 4 C42 4 47 9 50 16 C53 9 58 4 67 4 C80 4 92 12 92 28 C92 58 50 86 50 86 Z" fill="url(#roseHeart)" />
+      </svg>
+    </div>
+
+    <header class="hero-header">
+      <p class="eyebrow" id="target-date-label">February 14</p>
+      <h1 class="title">Valentine's Day</h1>
+      <div id="milestone-badge" class="milestone-badge" hidden></div>
+    </header>
+
+    <section class="countdown" id="countdown" aria-live="polite" aria-atomic="true" aria-label="Time remaining until Valentine's Day">
+      <div class="love-pill" data-unit="days">
+        <div class="digits" id="days-digits"></div>
+        <span class="unit-label">Days</span>
+      </div>
+      <div class="love-pill" data-unit="hours">
+        <div class="digits" id="hours-digits"></div>
+        <span class="unit-label">Hours</span>
+      </div>
+      <div class="love-pill" data-unit="minutes">
+        <div class="digits" id="minutes-digits"></div>
+        <span class="unit-label">Minutes</span>
+      </div>
+      <div class="love-pill" data-unit="seconds">
+        <div class="digits" id="seconds-digits"></div>
+        <span class="unit-label">Seconds</span>
+      </div>
+    </section>
+
+    <div class="progress-wrap" aria-label="Progress toward Valentine's Day">
+      <div class="progress-meta">
+        <span id="progress-label">Heartbeats until Feb 14</span>
+        <span id="progress-percent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill">
+          <span class="progress-heart" aria-hidden="true">♥</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="fact-line" id="fact-text" aria-live="polite"></p>
+  </main>
+
+  <section class="celebration" id="celebration" aria-live="assertive" hidden>
+    <div class="celebration-card">
+      <div class="celebration-heart" aria-hidden="true">♥</div>
+      <h2 class="celebration-title">Happy Valentine's Day!</h2>
+      <p class="celebration-sub">May today be filled with love, warm embraces, and sweet moments worth keeping forever.</p>
+      <p class="celebration-hint">Tap anywhere for floating rose-gold hearts</p>
+    </div>
+  </section>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
